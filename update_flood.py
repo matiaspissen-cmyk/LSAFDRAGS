@@ -58,7 +58,7 @@ def main():
     item = items[0]
     print(f"Using item {item.id}  ({item.datetime})")
 
-    stack = stackstac.stack(
+     stack = stackstac.stack(
         [item],
         assets=["vh"],
         epsg=4326,
@@ -66,6 +66,7 @@ def main():
         bounds_latlon=AOI_BBOX,
         dtype=np.float32,
         fill_value=np.nan,
+        rescale=False, 
     )
     vh = stack.sel(band="vh").isel(time=0).compute().values
 
