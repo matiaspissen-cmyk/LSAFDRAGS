@@ -1,0 +1,39 @@
+name: Update Lower Shire Flood GeoJSON
+
+on:
+  schedule:
+    # Daily at 06:00 UTC (08:00 Malawi time)
+    - cron: '0 6 * * *'
+  workflow_dispatch:   # allows manual run from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-flood:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pystac-client planetary-computer stackstac \
+                      rasterio shapely rioxarray numpy
+
+      - name: Run flood detection
+        run: python update_flood.py
+
+      - name: Commit updated GeoJSON
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add latest_flood.geojson
+          git diff --cached --quiet || git commit -m "Update flood GeoJSON $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
